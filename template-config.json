@@ -2,13 +2,13 @@
   "buckets": {},
   "services": {
     "9076ce92-7316-47f6-a7e6-cf5fe1a080a3": {
-      "icon": "https://files.zaur.app/icons/hermes-logo-dark.png",
+      "icon": "https://files.zaur.app/icons/hermes-railway.png",
       "name": "Hermes Agent",
       "source": {
-        "image": "nousresearch/hermes-agent:v1.0.8"
+        "image": "nousresearch/hermes-agent:v1.1.2"
       },
       "deploy": {
-        "startCommand": "/opt/hermes/docker/entrypoint-dispatch.sh sh -c 'k=\"(TELEGRAM_BOT|DISCORD_BOT|SLACK_BOT|MATTERMOST|WEIXIN)_TOKEN|MATRIX_(ACCESS_TOKEN|PASSWORD)|(EMAIL|BLUEBUBBLES)_PASSWORD\"; until env | cat - /opt/data/.env /opt/data/profiles/*/.env 2>/dev/null | grep -Eq \"^($k)=.+\" || grep -qs \"\\\"id\\\"\" /opt/data/cron/jobs.json /opt/data/profiles/*/cron/jobs.json; do sleep 30; done; exec hermes gateway run'",
+        "startCommand": "sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null); if [ \"$m\" -gt 0 ] 2>/dev/null && [ \"$m\" -le 536870912 ]; then hook=/etc/cont-init.d/03-railway-plugins; printf \"%s\\n\" \"#!/bin/sh\" \"$3\" > \"$hook\" && chmod 755 \"$hook\"; ! env | grep -Eq \"^($1)=.+\" && (cd /opt/data && [ ! -e config.yaml ] && [ ! -e .env ] && [ ! -d cron ] && [ ! -d profiles ] && (umask 077; set -C; { cat /opt/hermes/cli-config.yaml.example && printf \"\\ndashboard:\\n  sessions: legacy\\n\"; } > config.yaml)) && echo \"[railway] Small instance: dashboard chat runs in-process.\"; fi; exec /opt/hermes/docker/entrypoint-dispatch.sh sh -c \"$2\" sh \"$1\"' railway '(TELEGRAM_BOT|DISCORD_BOT|SLACK_BOT|MATTERMOST|WEIXIN)_TOKEN|MATRIX_(ACCESS_TOKEN|PASSWORD)|(EMAIL|BLUEBUBBLES)_PASSWORD' 'until env | cat - /opt/data/.env /opt/data/profiles/*/.env 2>/dev/null | grep -Eq \"^($1)=.+\" || grep -qs \"\\\"id\\\"\" /opt/data/cron/jobs.json /opt/data/profiles/*/cron/jobs.json; do sleep 30; done; exec hermes gateway run' 'for i in $(seq 90); do pgrep -f \"[h]ermes_cli[.]default_plugins.* _child\" >/dev/null || break; [ \"$i\" != 1 ] || echo \"[railway] Waiting for plugin setup\"; sleep 1; done'",
         "healthcheckPath": "/api/status",
         "restartPolicyType": "ON_FAILURE",
         "restartPolicyMaxRetries": 10
